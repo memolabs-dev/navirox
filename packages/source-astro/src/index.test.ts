@@ -185,6 +185,28 @@ describe('islands', () => {
     ])
   })
 
+  it('resolves default, named and mixed imports, and stays fast on a long blank run', () => {
+    const files = ['src/components/A.vue', 'src/components/B.vue', 'src/pages/index.astro']
+    const text = [
+      '---',
+      "import A, { type Props } from '../components/A.vue'",
+      "import { Inner as B } from '../components/B.vue'",
+      `import C${' '.repeat(5_000)}x`,
+      '---',
+      '<A client:load />',
+      '<B client:load />',
+    ].join('\n')
+
+    const start = performance.now()
+    const result = readIslands('src/pages/index.astro', text, files)
+
+    expect(performance.now() - start).toBeLessThan(1_000)
+    expect(result.islands.map((island) => island.file)).toEqual([
+      'src/components/A.vue',
+      'src/components/B.vue',
+    ])
+  })
+
   it('names an integration it cannot read, and the ambiguity Astro asks about', () => {
     expect(readIntegrations(['@astrojs/preact']).map((finding) => finding.code)).toEqual([
       'astro-unread-integration',
