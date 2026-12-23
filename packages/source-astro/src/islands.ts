@@ -61,8 +61,10 @@ function frontmatterOf(text: string): string {
 
 function importsOf(frontmatter: string): Imports {
   const byLocalName = new Map<string, string>()
+  // Each run of spaces can match in one place only. With adjacent `\s*`, an import
+  // followed by a long blank run made this backtrack for minutes.
   const pattern =
-    /^\s*import\s+(?:([A-Za-z_$][\w$]*)\s*,?\s*)?(?:\{([^}]*)\})?\s*from\s*['"]([^'"]+)['"]/gm
+    /^[^\S\n]*import\s+(?:([A-Za-z_$][\w$]*)\s*(?:,\s*)?)?(?:\{([^{}]*)\}\s*)?from\s*['"]([^'"]+)['"]/gm
 
   for (const match of frontmatter.matchAll(pattern)) {
     const [, defaultName, named, specifier] = match
