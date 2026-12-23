@@ -367,6 +367,14 @@ jobs:
       - run: pod --version || sudo gem install cocoapods --no-document
 
       - run: pnpm install --frozen-lockfile
+
+      # Detox's postinstall unpacks its iOS framework into ~/Library/Detox. When
+      # the restored pnpm store already holds Detox's build result, pnpm skips
+      # the postinstall and that directory, which the store does not cover, stays
+      # empty: the run dies on "Detox.framework could not be found". This command
+      # builds only what is missing.
+      - run: pnpm --filter vue-basic exec detox build-framework-cache
+
       - run: pnpm build
 
       # Pods are not committed, and adding a devDependency is enough to move the
@@ -439,6 +447,11 @@ jobs:
       - run: pod --version || sudo gem install cocoapods --no-document
 
       - run: pnpm install --frozen-lockfile
+
+      # Same reason as the iOS journey job: a restored pnpm store skips the
+      # postinstall that fills ~/Library/Detox.
+      - run: pnpm --filter vue-basic exec detox build-framework-cache
+
       - run: pnpm build
 
       # The workspace is named so the upload below knows what to upload before
